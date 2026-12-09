@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Alunos</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 0 16px;
+        }
+        input {
+            display: block;
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+            box-sizing: border-box;
+        }
+        button { padding: 8px 16px; margin-right: 8px; }
+        #mensagem { min-height: 20px; color: #b00020; }
+        #resultado div { padding: 6px 0; border-bottom: 1px solid #ddd; }
+    </style>
+</head>
+<body>
+    <h1>Sistema de Alunos</h1>
+
+    <h2>Cadastrar Aluno</h2>
+    <input id="nome" type="text" placeholder="Nome do aluno">
+    <input id="idade" type="number" placeholder="Idade" min="0">
+    <input id="email" type="email" placeholder="E-mail">
+    <button onclick="cadastrar()">Cadastrar</button>
+    <button onclick="listar()">Ver Alunos</button>
+    <p id="mensagem"></p>
+
+    <h2>Alunos Cadastrados</h2>
+    <div id="resultado"></div>
+
+    <script>
+        // Envia um aluno novo para a API (POST)
+        async function cadastrar() {
+            const aluno = {
+                nome: document.getElementById('nome').value.trim(),
+                idade: document.getElementById('idade').value,
+                email: document.getElementById('email').value.trim()
+            };
+
+            const resposta = await fetch('/alunos', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(aluno)
+            });
+            const dados = await resposta.json();
+
+            if (!resposta.ok) {
+                document.getElementById('mensagem').textContent = dados.erro;
+                return;
+            }
+
+            document.getElementById('mensagem').textContent = '';
+            document.getElementById('nome').value = '';
+            document.getElementById('idade').value = '';
+            document.getElementById('email').value = '';
+            listar();
+        }
+
+        // Busca a lista de alunos na API (GET)
+        async function listar() {
+            const resposta = await fetch('/alunos');
+            const alunos = await resposta.json();
+            const resultado = document.getElementById('resultado');
+            resultado.innerHTML = '';
+
+            for (const aluno of alunos) {
+                const linha = document.createElement('div');
+                // textContent (e não innerHTML) para o texto digitado nunca virar código na página
+                linha.textContent = `ID: ${aluno.id} | Nome: ${aluno.nome} | Idade: ${aluno.idade} | E-mail: ${aluno.email}`;
+                resultado.appendChild(linha);
+            }
+        }
+
+        listar();
+    </script>
+</body>
+</html>

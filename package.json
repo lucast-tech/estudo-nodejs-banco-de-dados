@@ -1,0 +1,15 @@
+{
+  "name": "estudo-nodejs-banco-de-dados",
+  "version": "1.0.0",
+  "description": "Estudo de Banco de Dados (SQL) e Node.js: API com Express + SQLite",
+  "main": "index.js",
+  "private": true,
+  "scripts": {
+    "start": "node index.js",
+    "banco": "node criar-banco.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "sqlite3": "^6.0.1"
+  }
+}
